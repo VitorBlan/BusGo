@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UrbanExpress | Vilhena</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <h1>UrbanExpress</h1>
+        <p>Acompanhe seu ônibus (Vilhena/RO)</p>
+    </header>
+
+    <main id="map-container">
+        <button id="btn-locate" title="Centralizar na minha localização">📍</button>
+        <div id="map"></div>
+    </main>
+
+    <div id="info-modal" class="modal hidden">
+        <div class="modal-content">
+            <span id="close-modal" class="close">&times;</span>
+            <h2 id="modal-title">Nome do Ponto</h2>
+            <p id="modal-route">Linha</p>
+            <p id="modal-destination" class="info-text">Destino: --</p>
+            <p id="modal-departure" class="info-text">Saiu da origem às: --</p>
+            <div id="modal-eta-container">
+                <h3>Previsão de Chegada</h3>
+                <p id="modal-eta" class="eta-highlight">-- min</p>
+                <p id="modal-schedule">Horário previsto: --:--</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
