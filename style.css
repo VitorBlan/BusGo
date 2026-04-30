@@ -93,3 +93,84 @@ body, html {
 }
 .eta-highlight { font-size: 2.2rem; font-weight: bold; color: #16a085; margin: 5px 0; }
 #modal-schedule { font-size: 0.95rem; color: #555; }
+
+/* Estilos do Menu Lateral (Sidebar) */
+#menu-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 1001; /* Fica acima do mapa e do header */
+    background: #2c3e50;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    cursor: pointer;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+#sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    display: none;
+}
+
+#sidebar-overlay.active { display: block; }
+
+#sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100%;
+    background: white;
+    z-index: 2001;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    padding: 20px 0;
+    overflow-y: auto;
+}
+
+#sidebar.open { transform: translateX(0); }
+
+#sidebar h2 { margin: 0 20px 20px; color: #2c3e50; font-size: 1.4rem; }
+#sidebar ul { list-style: none; }
+#sidebar li {
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    color: #34495e;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+#sidebar li:hover { background: #f4f4f9; color: #16a085; }
+
+.menu-item-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#routes-submenu {
+    display: none;
+    background-color: #f8f9fa;
+}
+
+#routes-submenu.open {
+    display: block;
+}
+
+#routes-submenu li {
+    padding: 12px 20px 12px 30px; /* Mais recuo para o submenu parecer identado */
+    border-bottom: 1px solid #e9ecef;
+}
+
+.status-active { color: #27ae60; font-weight: bold; }
+.status-inactive { color: #c0392b; font-weight: bold; }

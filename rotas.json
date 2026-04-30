@@ -2,9 +2,9 @@
   "rotas": [
     {
       "id_rota": "A",
-      "nome": "Linha Universitária",
+      "nome": "Linha IFRO",
       "destino": "Terminal Centro",
-      "cor_linha": "#FF5733",
+      "cor_linha": "#4285F4",
       "horarios_saida": [
         "06:00", "06:15", "06:30", "06:45", "07:00", "07:15", "07:30", "07:45",
         "08:00", "08:15", "08:30", "08:45", "09:00", "09:15", "09:30", "09:45",
@@ -15,25 +15,25 @@
         "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45",
         "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00", "23:30"
       ],
-      "duracao_total_minutos": 45,
+      "duracao_total_minutos": 25,
       "rota_coordenadas": [
-        [-12.7490, -60.1400],
-        [-12.7470, -60.1380],
-        [-12.7440, -60.1360],
-        [-12.7410, -60.1300]
+        [-12.704082, -60.120021],
+        [-12.703170, -60.123121],
+        [-12.700932, -60.121453],
+        [-12.696120, -60.117450]
       ],
       "pontos": [
-        { "id_ponto": "P1", "nome": "Ponto IFRO (Saída)", "coordenada": [-12.7490, -60.1400], "tempo_da_origem_minutos": 0 },
-        { "id_ponto": "P2", "nome": "Parada Av. Sabino", "coordenada": [-12.7470, -60.1380], "tempo_da_origem_minutos": 6 },
-        { "id_ponto": "P3", "nome": "Parada Praça Matriz", "coordenada": [-12.7440, -60.1360], "tempo_da_origem_minutos": 14 },
-        { "id_ponto": "P4", "nome": "Terminal Centro", "coordenada": [-12.7410, -60.1300], "tempo_da_origem_minutos": 25 }
+        { "id_ponto": "P1", "nome": "Av. Brigadeiro E. Gomes (IFRO)", "coordenada": [-12.704082, -60.120021], "tempo_da_origem_minutos": 0 },
+        { "id_ponto": "P2", "nome": "Av. Sabino B. de Queiroz", "coordenada": [-12.703170, -60.123121], "tempo_da_origem_minutos": 10 },
+        { "id_ponto": "P3", "nome": "Av. Marques Henrique (Praça)", "coordenada": [-12.700932, -60.121453], "tempo_da_origem_minutos": 14 },
+        { "id_ponto": "P4", "nome": "Terminal Centro (Destino)", "coordenada": [-12.696120, -60.117450], "tempo_da_origem_minutos": 25 }
       ]
     },
     {
       "id_rota": "B",
       "nome": "Expresso BR",
       "destino": "Bairro Industrial",
-      "cor_linha": "#3366FF",
+      "cor_linha": "#4285F4",
       "horarios_saida": [
         "06:05", "06:20", "06:35", "06:50", "07:05", "07:20", "07:35", "07:50",
         "08:05", "08:20", "08:35", "08:50", "09:05", "09:20", "09:35", "09:50",
@@ -44,18 +44,18 @@
         "18:05", "18:20", "18:35", "18:50", "19:05", "19:20", "19:35", "19:50",
         "20:05", "20:35", "21:05", "21:35", "22:05", "22:35", "23:05", "23:35"
       ],
-      "duracao_total_minutos": 55,
+      "duracao_total_minutos": 28,
       "rota_coordenadas": [
-        [-12.7490, -60.1400],
-        [-12.7520, -60.1420],
-        [-12.7550, -60.1450],
-        [-12.7600, -60.1500]
+        [-12.749100, -60.140100],
+        [-12.752100, -60.141900],
+        [-12.755100, -60.144900],
+        [-12.760100, -60.149900]
       ],
       "pontos": [
-        { "id_ponto": "P5", "nome": "Ponto IFRO (Saída)", "coordenada": [-12.7490, -60.1400], "tempo_da_origem_minutos": 0 },
-        { "id_ponto": "P6", "nome": "Parada BR-364", "coordenada": [-12.7520, -60.1420], "tempo_da_origem_minutos": 8 },
-        { "id_ponto": "P7", "nome": "Parada Supermercado", "coordenada": [-12.7550, -60.1450], "tempo_da_origem_minutos": 16 },
-        { "id_ponto": "P8", "nome": "Terminal Industrial", "coordenada": [-12.7600, -60.1500], "tempo_da_origem_minutos": 28 }
+        { "id_ponto": "P5", "nome": "BR-364 (Início Bairro)", "coordenada": [-12.749100, -60.140100], "tempo_da_origem_minutos": 0 },
+        { "id_ponto": "P6", "nome": "Parada BR-364", "coordenada": [-12.752100, -60.141900], "tempo_da_origem_minutos": 8 },
+        { "id_ponto": "P7", "nome": "Parada Supermercado", "coordenada": [-12.755100, -60.144900], "tempo_da_origem_minutos": 16 },
+        { "id_ponto": "P8", "nome": "Terminal Industrial (Destino)", "coordenada": [-12.760100, -60.149900], "tempo_da_origem_minutos": 28 }
       ]
     }
   ]
