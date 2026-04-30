@@ -3,18 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>UrbanExpress | Vilhena</title>
+    <title>BusGo | Vilhena</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+        <div class="loader-ambient" aria-hidden="true"></div>
+        <div class="loader-light loader-light-left" aria-hidden="true"></div>
+        <div class="loader-light loader-light-right" aria-hidden="true"></div>
+        <div class="loader-brand">
+            <div class="loader-logo-frame">
+                <img src="busgo.png" alt="BusGo">
+                <span class="loader-scan" aria-hidden="true"></span>
+            </div>
+            <span class="loader-status">Carregando rotas...</span>
+        </div>
+    </div>
     <header class="header">
-        <h1>UrbanExpress</h1>
+        <h1>BusGo</h1>
         <p>Acompanhe seu ônibus (Vilhena/RO)</p>
     </header>
 
     <main id="map-container">
-        <button id="btn-locate" title="Centralizar na minha localização">📍</button>
+        <button id="btn-locate" title="Centralizar na minha localização" aria-label="Centralizar na minha localização">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm9 3h-2.07A7.99 7.99 0 0 0 13 5.07V3h-2v2.07A7.99 7.99 0 0 0 5.07 11H3v2h2.07A7.99 7.99 0 0 0 11 18.93V21h2v-2.07A7.99 7.99 0 0 0 18.93 13H21z"/>
+            </svg>
+        </button>
         <div id="map"></div>
     </main>
 

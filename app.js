@@ -1,4 +1,5 @@
 // Coordenadas Mockadas para o IFRO - Vilhena/RO (Ponto Linha A)
+const appLoader = document.getElementById('app-loader');
 const MAP_CENTER = [-12.704082, -60.120021];
 const map = L.map('map', { zoomControl: false }).setView(MAP_CENTER, 15);
 
@@ -11,6 +12,29 @@ const pointsLayer = L.layerGroup().addTo(map);
 const linesLayer = L.layerGroup().addTo(map);
 let allRoutes = [];
 let userMarker = null;
+const USER_PROFILE_STORAGE_KEY = 'urbanexpress_user_profile';
+const THEME_STORAGE_KEY = 'urbanexpress_theme';
+let userProfile = loadUserProfile();
+let currentTheme = loadThemePreference();
+const loaderStartedAt = Date.now();
+
+function hideAppLoader() {
+    if (!appLoader) return;
+
+    const minimumVisibleTime = 2600;
+    const elapsed = Date.now() - loaderStartedAt;
+    const delay = Math.max(0, minimumVisibleTime - elapsed);
+
+    window.setTimeout(() => {
+        appLoader.classList.add('is-ending');
+        window.setTimeout(() => {
+            appLoader.classList.add('hidden');
+            window.setTimeout(() => {
+                appLoader.remove();
+            }, 650);
+        }, 720);
+    }, delay);
+}
 
 // Ícone de GPS vermelho para o usuário
 const userIcon = L.divIcon({
@@ -32,12 +56,115 @@ const stopIcon = L.divIcon({
 
 const modal = document.getElementById('info-modal');
 const closeModal = document.getElementById('close-modal');
+const locateBtn = document.getElementById('btn-locate');
 
 closeModal.onclick = () => modal.classList.add('hidden');
+
+if (locateBtn) {
+    locateBtn.onclick = () => {
+        map.setView(MAP_CENTER, 17, { animate: true });
+        if (!userMarker) {
+            mockUserLocation();
+        }
+        if (userMarker) {
+            userMarker.openPopup();
+        }
+    };
+}
+
+function loadUserProfile() {
+    const profilePadrao = {
+        nome: 'Usuário',
+        identidade: 'Aluno',
+        senha: '',
+        mockInfo: null
+    };
+
+    try {
+        const raw = localStorage.getItem(USER_PROFILE_STORAGE_KEY);
+        if (!raw) return profilePadrao;
+        const parsed = JSON.parse(raw);
+        return {
+            nome: parsed.nome || profilePadrao.nome,
+            identidade: parsed.identidade || profilePadrao.identidade,
+            senha: parsed.senha || profilePadrao.senha,
+            mockInfo: parsed.mockInfo || null
+        };
+    } catch (error) {
+        console.warn('Não foi possível carregar o perfil de identidade:', error);
+        return profilePadrao;
+    }
+}
+
+function saveUserProfile(profile) {
+    userProfile = profile;
+    localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    document.dispatchEvent(new CustomEvent('user-profile-updated'));
+}
+
+function loadThemePreference() {
+    return localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+}
+
+function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    document.body.classList.toggle('theme-light', currentTheme === 'light');
+    localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+    document.dispatchEvent(new CustomEvent('theme-updated'));
+}
+
+function getUserPopupText() {
+    return 'Você está aqui: IFRO - Vilhena/RO';
+}
+
+function buildUserProfileCardHtml() {
+    const iniciais = (userProfile.nome || 'U')
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((parte) => parte[0].toUpperCase())
+        .join('');
+
+    const mock = userProfile.mockInfo;
+    const senhaMascarada = userProfile.senha ? '•'.repeat(Math.max(6, userProfile.senha.length)) : '--';
+    return `
+        <div class="profile-card-photo">${iniciais || 'U'}</div>
+        <div class="profile-card-content">
+            <h3>${userProfile.nome}</h3>
+            <p class="profile-role">${userProfile.identidade}</p>
+            <p><strong>Senha:</strong> ${senhaMascarada}</p>
+            <p><strong>Matrícula:</strong> ${mock ? mock.matricula : '--'}</p>
+            <p><strong>Email:</strong> ${mock ? mock.email : '--'}</p>
+            <p><strong>Telefone:</strong> ${mock ? mock.telefone : '--'}</p>
+            <p><strong>ID interno:</strong> ${mock ? mock.idInterno : '--'}</p>
+        </div>
+    `;
+}
+
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateMockUserInfo(profile) {
+    const nomeLimpo = profile.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s]/g, '').trim();
+    const nomePartes = nomeLimpo.split(/\s+/).filter(Boolean);
+    const primeiroNome = nomePartes[0] || 'usuario';
+    const ultimoNome = nomePartes[nomePartes.length - 1] || 'ifro';
+    const sufixo = randomInt(10, 99);
+    const prefixoIdentidade = profile.identidade.substring(0, 3).toUpperCase();
+
+    return {
+        matricula: `${randomInt(2020, 2026)}${randomInt(10000, 99999)}`,
+        email: `${primeiroNome}.${ultimoNome}${sufixo}@ifro.mock.br`,
+        telefone: `(69) 9${randomInt(1000, 9999)}-${randomInt(1000, 9999)}`,
+        idInterno: `${prefixoIdentidade}-${randomInt(100000, 999999)}`
+    };
+}
 
 // Inicialização e Consumo dos Dados Fake
 async function init() {
     try {
+        applyTheme(currentTheme);
         const response = await fetch('/api/rotas');
         const data = await response.json();
         allRoutes = data.rotas;
@@ -46,6 +173,8 @@ async function init() {
         setupMenu(allRoutes);
     } catch (error) {
         console.error("Erro ao carregar dados:", error);
+    } finally {
+        hideAppLoader();
     }
 }
 
@@ -185,6 +314,16 @@ init();
 // --- Lógica do Menu Lateral e Geolocalização ---
 
 function setupMenu(rotas) {
+    const getMenuIcon = (type) => {
+        const icons = {
+            profile: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg>`,
+            map: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5l-6-2.1L3 5.5v15l6-2.1 6 2.1 6-2.1v-15l-6 2.1zm0 13-6-2.1v-11l6 2.1v11z"/></svg>`,
+            routes: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c-1.66 0-3 1.34-3 3v2h2v-2c0-.55.45-1 1-1h1v2h2v-6h10v6h2v-2h1c.55 0 1 .45 1 1v2h2v-2c0-1.66-1.34-3-3-3v-5c0-3.31-2.69-6-6-6H9C5.69 5 3 7.69 3 11v5h1zm1-5c0-2.21 1.79-4 4-4h6c2.21 0 4 1.79 4 4v1H5v-1z"/></svg>`,
+            theme: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>`
+        };
+        return `<span class="menu-icon">${icons[type] || ''}</span>`;
+    };
+
     // Criando elementos HTML do menu dinamicamente
     const menuBtn = document.createElement('div');
     menuBtn.id = 'menu-btn';
@@ -210,20 +349,37 @@ function setupMenu(rotas) {
     menuBtn.onclick = toggleMenu;
     overlay.onclick = toggleMenu;
 
-    // 1. Opção MAPA
+    // 1. Opção PERFIL DE IDENTIDADE
+    const profileSession = createProfileSession();
+    const profileModal = createProfileModal({
+        onSave: () => profileSession.open()
+    });
+    profileSession.setOpenProfileModal(() => profileModal.open());
+    const perfilLi = document.createElement('li');
+    perfilLi.innerHTML = `${getMenuIcon('profile')}<span>Perfil de identidade</span>`;
+    perfilLi.classList.add('menu-item-with-icon');
+    perfilLi.onclick = () => {
+        profileModal.open();
+        toggleMenu();
+    };
+    menuList.appendChild(perfilLi);
+
+    // 2. Opção MAPA
     const mapaLi = document.createElement('li');
-    mapaLi.innerHTML = "🗺️ Mapa";
+    mapaLi.innerHTML = `${getMenuIcon('map')}<span>Mapa</span>`;
+    mapaLi.classList.add('menu-item-with-icon');
     mapaLi.onclick = () => {
         const rotasAtivas = rotas.filter(checkRouteActive);
         renderMapData(rotasAtivas.length > 0 ? rotasAtivas : rotas, false);
+        mockUserLocation();
         map.setView(MAP_CENTER, 15);
         toggleMenu();
     };
     menuList.appendChild(mapaLi);
 
-    // 2. Opção ROTAS (Menu expansível)
+    // 3. Opção ROTAS (Menu expansível)
     const rotasLi = document.createElement('li');
-    rotasLi.innerHTML = `🚌 Rotas <span id="rotas-arrow">▼</span>`;
+    rotasLi.innerHTML = `<span class="menu-item-with-icon">${getMenuIcon('routes')}<span>Rotas</span></span><span id="rotas-arrow">▼</span>`;
     rotasLi.className = "menu-item-flex";
     
     const subMenu = document.createElement('ul');
@@ -243,6 +399,23 @@ function setupMenu(rotas) {
     menuList.appendChild(rotasLi);
     menuList.appendChild(subMenu);
 
+    // 4. Opção TEMA (claro/escuro)
+    const temaLi = document.createElement('li');
+    const updateThemeLabel = () => {
+        const iconType = currentTheme === 'light' ? 'theme' : 'theme';
+        const text = currentTheme === 'light' ? 'Tema escuro' : 'Tema claro';
+        temaLi.innerHTML = `${getMenuIcon(iconType)}<span>${text}</span>`;
+    };
+    temaLi.classList.add('menu-item-with-icon');
+    updateThemeLabel();
+    temaLi.onclick = () => {
+        applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+        updateThemeLabel();
+        toggleMenu();
+    };
+    document.addEventListener('theme-updated', updateThemeLabel);
+    menuList.appendChild(temaLi);
+
     // Preencher sub-menu com as rotas
     rotas.forEach(rota => {
         const li = document.createElement('li');
@@ -252,9 +425,9 @@ function setupMenu(rotas) {
         const statusText = isActive ? "Ativa agora" : "Inativa";
         
         li.innerHTML = `
-            <div style="font-weight: bold; font-size: 1.05rem; margin-bottom: 5px;">${rota.nome}</div>
-            <div style="font-size: 0.85rem; color: #555;">Status: <span class="${statusClass}">${statusText}</span></div>
-            <div style="font-size: 0.85rem; color: #555;">Horários: ${rota.horarios_saida[0]} às ${rota.horarios_saida[rota.horarios_saida.length - 1]}</div>
+            <div class="route-item-title">${rota.nome}</div>
+            <div class="route-item-meta">Status: <span class="${statusClass}">${statusText}</span></div>
+            <div class="route-item-meta">Horários: ${rota.horarios_saida[0]} às ${rota.horarios_saida[rota.horarios_saida.length - 1]}</div>
         `;
         
         li.onclick = () => {
@@ -264,6 +437,132 @@ function setupMenu(rotas) {
         };
         subMenu.appendChild(li);
     });
+}
+
+function createProfileModal({ onSave } = {}) {
+    const profileBackdrop = document.createElement('div');
+    profileBackdrop.id = 'profile-modal-backdrop';
+    profileBackdrop.className = 'hidden';
+
+    profileBackdrop.innerHTML = `
+        <div id="profile-modal-card">
+            <h3>Perfil de identidade</h3>
+            <label for="profile-name">Nome</label>
+            <input id="profile-name" type="text" maxlength="60" placeholder="Digite seu nome">
+
+            <label for="profile-identity">Tipo de identidade</label>
+            <select id="profile-identity">
+                <option value="Aluno">Aluno</option>
+                <option value="Professor">Professor</option>
+                <option value="Servidor">Servidor</option>
+                <option value="Visitante">Visitante</option>
+            </select>
+
+            <label for="profile-password">Senha</label>
+            <input id="profile-password" type="password" maxlength="40" placeholder="Digite sua senha">
+
+            <div id="profile-modal-actions">
+                <button id="profile-cancel" type="button">Cancelar</button>
+                <button id="profile-save" type="button">Salvar</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(profileBackdrop);
+
+    const profileName = profileBackdrop.querySelector('#profile-name');
+    const profileIdentity = profileBackdrop.querySelector('#profile-identity');
+    const profilePassword = profileBackdrop.querySelector('#profile-password');
+    const cancelBtn = profileBackdrop.querySelector('#profile-cancel');
+    const saveBtn = profileBackdrop.querySelector('#profile-save');
+
+    const close = () => profileBackdrop.classList.add('hidden');
+    const open = () => {
+        profileName.value = userProfile.nome;
+        profileIdentity.value = userProfile.identidade;
+        profilePassword.value = userProfile.senha || '';
+        profileBackdrop.classList.remove('hidden');
+    };
+
+    cancelBtn.onclick = close;
+    profileBackdrop.onclick = (event) => {
+        if (event.target === profileBackdrop) {
+            close();
+        }
+    };
+
+    saveBtn.onclick = () => {
+        const nome = profileName.value.trim() || 'Usuário';
+        const identidade = profileIdentity.value;
+        const senha = profilePassword.value.trim();
+        const mockInfo = generateMockUserInfo({ nome, identidade });
+        saveUserProfile({ nome, identidade, senha, mockInfo });
+        mockUserLocation();
+        close();
+        if (typeof onSave === 'function') {
+            onSave();
+        }
+    };
+
+    return { open, close };
+}
+
+function createProfileSession() {
+    let openProfileModal = null;
+    const profileSession = document.createElement('div');
+    profileSession.id = 'profile-session-overlay';
+    profileSession.className = 'hidden';
+    profileSession.innerHTML = `
+        <div id="profile-session-card">
+            <button id="profile-session-close" type="button" aria-label="Fechar perfil">✕</button>
+            <h2>Perfil de identidade</h2>
+            <div id="profile-session-content"></div>
+            <div id="profile-session-actions">
+                <button id="profile-session-edit" type="button">Editar perfil</button>
+                <button id="profile-session-exit" type="button">Sair</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(profileSession);
+
+    const sessionContent = profileSession.querySelector('#profile-session-content');
+    const closeBtn = profileSession.querySelector('#profile-session-close');
+    const exitBtn = profileSession.querySelector('#profile-session-exit');
+    const editBtn = profileSession.querySelector('#profile-session-edit');
+
+    const close = () => {
+        profileSession.classList.add('hidden');
+    };
+    const open = () => {
+        sessionContent.innerHTML = buildUserProfileCardHtml();
+        profileSession.classList.remove('hidden');
+    };
+
+    document.addEventListener('user-profile-updated', () => {
+        if (!profileSession.classList.contains('hidden')) {
+            sessionContent.innerHTML = buildUserProfileCardHtml();
+        }
+    });
+
+    closeBtn.onclick = close;
+    exitBtn.onclick = close;
+    editBtn.onclick = () => {
+        close();
+        if (typeof openProfileModal === 'function') {
+            openProfileModal();
+        }
+    };
+    profileSession.onclick = (event) => {
+        if (event.target === profileSession) {
+            close();
+        }
+    };
+
+    const setOpenProfileModal = (fn) => {
+        openProfileModal = fn;
+    };
+
+    return { open, close, setOpenProfileModal };
 }
 
 // Função para verificar se a rota está ativa baseada no horário atual
@@ -298,5 +597,5 @@ function mockUserLocation() {
     }
     
     userMarker = L.marker(MAP_CENTER, { icon: userIcon }).addTo(map);
-    userMarker.bindPopup("Você está aqui (Mock IFRO)!").openPopup();
+    userMarker.bindPopup(getUserPopupText()).openPopup();
 }
