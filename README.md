@@ -16,8 +16,3 @@ Este projeto foi construído com foco na otimização da experiência do usuári
 * **JavaScript (Vanilla):** Lógica de interface e manipulação dinâmica dos dados do mapa.
 * **Leaflet.js:** Biblioteca open-source líder em JavaScript para criação de mapas interativos mobile-friendly.
 
-## 🚀 Como Executar o Projeto
-
-1. Clone este repositório em sua máquina local:
-   ```bash
-   git clone [https://github.com/VitorBlan/BusGo.git](https://github.com/VitorBlan/BusGo.git)
